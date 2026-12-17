@@ -3,6 +3,12 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
+typedef struct Block {
+	std::size_t size;
+	bool free;
+	Block* next;
+} Block;
+
 int main(void) {
 	std::size_t page_size = sysconf(_SC_PAGESIZE);
 	std::size_t size = page_size * 16;
@@ -13,6 +19,16 @@ int main(void) {
 		exit(EXIT_FAILURE);
 	}
 
+	Block* heap = reinterpret_cast<Block*>(mem);
 
-	return 0;
+
+	exit(EXIT_SUCCESS);
+}
+
+void alloc(Block* block, size_t size) {
+	// Block is just a linked list so set b to be the next item
+	// At every iteration of the for loop
+	for (Block* b = block; b != nullptr, b = b->next;) {
+
+	}
 }
