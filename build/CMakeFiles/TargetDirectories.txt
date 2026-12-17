@@ -1,0 +1,3 @@
+/Users/coco/Documents/Code/allocator/build/CMakeFiles/my_alloc.dir
+/Users/coco/Documents/Code/allocator/build/CMakeFiles/edit_cache.dir
+/Users/coco/Documents/Code/allocator/build/CMakeFiles/rebuild_cache.dir
