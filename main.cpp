@@ -26,19 +26,21 @@ int main(void) {
 }
 
 void alloc(Block* block, size_t size) {
-	// Just in case I need it, I will remove it later if I don't
-	Block pool[size];
-
 	// Block is just a linked list so set b to be the next item
 	// At every iteration of the for loop
 	// Check b isn't nullptr to avoid segfaults
 	for (Block* b = block; b != nullptr; b = b->next) {
-		// This is so stupid
-		// I hate this
-		for (int i = 0; i < size; i++)
-			if (b->free == true) {
-				b->free = false;
-				pool[i] = *b;
-			}
+		// First fit search
+		if (b->free && b->size >= size) {
+			b->free = false;
+		}
+	}
+}
+
+void free(Block* block, size_t size) {
+	for (Block* b = block; b != nullptr; b = b->next) {
+		for (int i = 0; i < size; i++) {
+			b->free = true;
+		}
 	}
 }
