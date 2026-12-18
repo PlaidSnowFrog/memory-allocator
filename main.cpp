@@ -2,7 +2,6 @@
 #include <cstdlib>
 #include <sys/mman.h>
 #include <unistd.h>
-#include <vector>
 
 typedef struct Block {
 	std::size_t size;
@@ -26,7 +25,7 @@ int main(void) {
 	exit(EXIT_SUCCESS);
 }
 
-void* alloc(Block* block, size_t size) {
+void* arena_alloc(Block* block, size_t size) {
 	// Block is just a linked list so set b to be the next item
 	// At every iteration of the for loop
 	// Check b isn't nullptr to avoid segfaults
@@ -43,7 +42,7 @@ void* alloc(Block* block, size_t size) {
 	return nullptr;
 }
 
-void free(Block* block, size_t size) {
+void arena_free(Block* block, size_t size) {
 	for (Block* b = block; b != nullptr; b = b->next) {
 		for (int i = 0; i < size; i++) {
 			b->free = true;
