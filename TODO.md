@@ -1,0 +1,1 @@
+1. Add coalescing to arena_free()
