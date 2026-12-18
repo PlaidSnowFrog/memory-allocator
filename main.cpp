@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <vector>
 
 typedef struct Block {
 	std::size_t size;
@@ -25,16 +26,21 @@ int main(void) {
 	exit(EXIT_SUCCESS);
 }
 
-void alloc(Block* block, size_t size) {
+void* alloc(Block* block, size_t size) {
 	// Block is just a linked list so set b to be the next item
 	// At every iteration of the for loop
 	// Check b isn't nullptr to avoid segfaults
 	for (Block* b = block; b != nullptr; b = b->next) {
-		// First fit search
-		if (b->free && b->size >= size) {
+		// First fit search    (+sizeof(block) to take into account headers)
+		if (b->free && b->size + sizeof(block) >= size) {
 			b->free = false;
+			// Return a pointer to the first usable byte of payload
+			// after the headers
+			return reinterpret_cast<void*>(b + 1);
 		}
 	}
+
+	return nullptr;
 }
 
 void free(Block* block, size_t size) {
