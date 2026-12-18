@@ -2,28 +2,13 @@
 #include <cstdlib>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <iostream>
 
 typedef struct Block {
 	std::size_t size;
 	bool free;
 	Block* next;
 } Block;
-
-int main(void) {
-	std::size_t page_size = sysconf(_SC_PAGESIZE);
-	std::size_t size = page_size * 16;
-	int fd;
-
-	void* mem = mmap(mem, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-	if (mem == MAP_FAILED) {
-		exit(EXIT_FAILURE);
-	}
-
-	Block* heap = reinterpret_cast<Block*>(mem);
-
-
-	exit(EXIT_SUCCESS);
-}
 
 void* arena_alloc(Block* block, size_t size) {
 	// Block is just a linked list so set b to be the next item
@@ -42,10 +27,29 @@ void* arena_alloc(Block* block, size_t size) {
 	return nullptr;
 }
 
-void arena_free(Block* block, size_t size) {
-	for (Block* b = block; b != nullptr; b = b->next) {
-		for (int i = 0; i < size; i++) {
-			b->free = true;
-		}
-	}
+void arena_free(void* ptr) {
+	// Get the header of the ptr void and set it to be free
+	Block* h = (Block*)((char*)ptr - sizeof(Block));
+	h->free = true;
 }
+
+int main(void) {
+	std::size_t page_size = sysconf(_SC_PAGESIZE);
+	std::size_t size = page_size * 16;
+	int fd;
+
+	void* mem = mmap(mem, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+	if (mem == MAP_FAILED) {
+		exit(EXIT_FAILURE);
+	}
+
+	Block* heap = reinterpret_cast<Block*>(mem);
+	void* allocated = arena_alloc(heap, 16);
+
+	std::cout << allocated << std::endl;
+
+	arena_free(allocated);
+
+	exit(EXIT_SUCCESS);
+}
+
