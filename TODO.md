@@ -1,1 +1,2 @@
-1. Add coalescing to arena_free()
+- Add sorting algorithm to coalesce()
+- Add coalescing to arena_free()
